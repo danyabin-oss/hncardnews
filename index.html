@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>해남 퍼머컬쳐 디자인학교 카드뉴스</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary-dark: #1A432E;
+      --accent-gold: #D4A373;
+      --white: #ffffff;
+      --glass: rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+
+    body {
+      background: #f0f2f5;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+
+    .wrapper {
+      width: 100%; max-width: 500px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+    }
+
+    .slider { width: 100%; height: 100%; position: relative; background: #111; }
+
+    .slide {
+      position: absolute; inset: 0;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.8s ease;
+      display: flex; flex-direction: column;
+      padding: 35px 25px;
+      background-size: cover;
+      background-position: center;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+
+    /* 배경 설정: 블러 제거 및 오버레이 강화 */
+    .slide::before {
+      content: ''; position: absolute; inset: 0;
+      background: inherit; brightness(0.85);
+      z-index: 1;
+    }
+    .slide::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.9) 100%);
+      z-index: 2;
+    }
+
+    .slide-content { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; }
+
+    /* ── 로고 섹션 (HTML 내장) ── */
+    .logo-box {
+      background: #fff;
+      padding: 10px 18px;
+      border-radius: 14px;
+      align-self: center;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      margin-bottom: 25px;
+    }
+    .logo-text { font-size: 0.85rem; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.02em; }
+    .logo-text span { color: #e63946; } /* 포인트 컬러 */
+
+    /* ── 타이포그래피 ── */
+    .badge {
+      display: inline-block;
+      background: var(--accent-gold);
+      color: #fff;
+      font-size: 0.85rem; font-weight: 800;
+      padding: 5px 14px; border-radius: 50px;
+      margin-bottom: 15px; width: fit-content;
+    }
+    h2 { font-size: 2.2rem; font-weight: 900; line-height: 1.25; color: #fff; margin-bottom: 12px; word-break: keep-all; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    h2 em { font-style: normal; color: var(--accent-gold); }
+    .desc { font-size: 1.15rem; font-weight: 500; color: rgba(255,255,255,0.95); line-height: 1.6; word-break: keep-all; }
+
+    /* ── 하단 정보 카드 ── */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 22px;
+      margin-top: auto;
+    }
+    .info-item { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; color: #fff; font-weight: 600; font-size: 1.05rem; }
+    .info-item i { color: var(--accent-gold); flex-shrink: 0; }
+
+    /* ── 애니메이션 ── */
+    .animate { transition: 0.6s ease; }
+    .slide.active .animate { animation: fadeInUp 0.8s ease forwards; opacity: 0; }
+    .slide.active .delay-1 { animation-delay: 0.2s; }
+    .slide.active .delay-2 { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── 네비게이션 ── */
+    .btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      z-index: 10; background: rgba(255,255,255,0.2); border: none;
+      color: #fff; width: 46px; height: 46px; border-radius: 50%;
+      cursor: pointer; backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center;
+    }
+    .btn.prev { left: 12px; } .btn.next { right: 12px; }
+    .dots { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); border: none; cursor: pointer; }
+    .dot.active { width: 24px; border-radius: 10px; background: var(--accent-gold); }
+
+    /* ── 슬라이드별 배경 이미지 (모든 슬라이드 적용) ── */
+    .slide-1 { background-image: url('https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?q=80&w=1000'); }
+    .slide-2 { background-image: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?q=80&w=1000'); }
+    .slide-3 { background-image: url('https://images.unsplash.com/photo-1592150621344-c90ef2b5f3a6?q=80&w=1000'); } /* 퍼머컬쳐 패턴 */
+    .slide-4 { background-image: url('https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?q=80&w=1000'); } /* 공동체 작업 */
+    .slide-5 { background-image: url('https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?q=80&w=1000'); } /* 텃밭 실습 */
+    .slide-6 { background-image: url('https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?q=80&w=1000'); } /* 변화와 성장 */
+    .slide-7 { background-image: url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1000'); } /* 엔딩 자연 */
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="slider" id="slider">
+
+    <div class="slide slide-1 active">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/>
+            <path d="M35 65C35 65 45 45 65 45" stroke="#D4A373" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="65" cy="45" r="5" fill="#D4A373"/>
+          </svg>
+          <div class="logo-text">해남군 <span>농어촌협약</span>지원센터</div>
+        </div>
+        <div class="animate delay-1"><span class="badge">현장 리포트</span></div>
+        <h2 class="animate delay-2">"농사는 <em>과학</em>이다!"<br>해남 퍼머컬쳐 학교</h2>
+        <p class="desc animate delay-2">지속 가능한 농업 디자인,<br>목신의 숲에서 찾은 미래</p>
+      </div>
+    </div>
+
+    <div class="slide slide-2">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-1">프로그램 개요</h2>
+        <div class="glass-card animate delay-2">
+          <div class="info-item"><i data-lucide="map-pin"></i>삼산면 목신의 숲</div>
+          <div class="info-item"><i data-lucide="calendar"></i>2024년 3월 실습 현장</div>
+          <div class="info-item"><i data-lucide="check-circle"></i>해남형 퍼머컬쳐 모델 정착</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-3">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-1">영속 가능한 농업</h2>
+        <div class="glass-card animate delay-2">
+          <p class="desc">자연의 패턴을 따라 땅과 식물을 배치하는 <em>퍼머컬쳐(Permaculture)</em>. 불확실성을 줄이고 땅의 생명력을 복원합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-4">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-1">함께 빚는 텃밭</h2>
+        <div class="glass-card animate delay-2">
+          <div class="info-item"><i data-lucide="users"></i>귀농인부터 공예가까지</div>
+          <p class="desc" style="font-size: 1rem;">다양한 배경의 주민들이 모여 해남만의 농촌 공동체 역량을 키워갑니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-5">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-1">생태 텃밭 디자인</h2>
+        <div class="glass-card animate delay-2">
+          <div class="info-item"><i data-lucide="sprout"></i>나선형 스파이럴 화단</div>
+          <div class="info-item"><i data-lucide="key"></i>원형 키홀 텃밭</div>
+          <div class="info-item"><i data-lucide="leaf"></i>자연을 닮은 잎맥 텃밭</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-6">
+      <div class="slide-content">
+        <div class="logo-box">
+          <svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-1">미래를 위한 첫걸음</h2>
+        <div class="glass-card animate delay-2">
+          <p class="desc">단순한 농사를 넘어 삶의 철학으로 자리 잡는 퍼머컬쳐. 현장 밀착형 교육으로 해남의 내일을 준비합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide slide-7">
+      <div class="slide-content" style="align-items: center; justify-content: center; text-align: center;">
+        <div class="logo-box animate delay-1" style="transform: scale(1.2); margin-bottom: 40px;">
+          <svg width="30" height="30" viewBox="0 0 100 100"><path d="M50 5L93.3 30V80L50 105L6.7 80V30L50 5Z" stroke="#1A432E" stroke-width="8"/></svg>
+          <div class="logo-text" style="font-size: 1rem;">해남군 농어촌협약지원센터</div>
+        </div>
+        <h2 class="animate delay-2">자연과 사람이 공존하는<br>해남형 농촌을 만듭니다.</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="btn prev" id="prev"><i data-lucide="chevron-left"></i></button>
+  <button class="btn next" id="next"><i data-lucide="chevron-right"></i></button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+  lucide.createIcons();
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  let cur = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => go(i);
+    dotsContainer.appendChild(d);
+  });
+
+  function go(n) {
+    slides[cur].classList.remove('active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  }
+
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('next').onclick = () => go(cur + 1);
+</script>
+</body>
+</html>
